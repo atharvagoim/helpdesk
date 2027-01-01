@@ -44,6 +44,7 @@ npm test
 | JWT_SECRET | yes | 32+ random characters |
 | SEED_PASSWORD | for seeding | Password of all seeded accounts |
 | DEMO_SWITCH | no | For demonstration only. `true` adds one-click mock sign-in as customer, agent or admin on the sign-in page, and switching between seeded accounts, without a password. Local requests only; ignored in production and on Vercel |
+| DEMO_PUBLIC | no | For deployed demo sites. `true` lets any visitor sign in as the seeded customer (`neha@example.com`) without a password. Never agents or admin. All visitors share that account and see its tickets |
 | GEMINI_API_KEY / GROQ_API_KEY | no | Enables AI (either one) |
 | GEMINI_MODEL / GROQ_MODEL | no | Override the model |
 | BREVO_API_KEY, EMAIL_FROM | no | Enables email (EMAIL_FROM must be a verified Brevo sender) |
@@ -56,6 +57,7 @@ Database setup: none beyond the connection string. Collections and indexes are c
 2. Add the environment variables above. Set `APP_URL` to the deployed URL.
 3. In Atlas, allow Vercel to connect (Network Access).
 4. Seed once from your machine with the same `MONGODB_URI`. Use a strong `SEED_PASSWORD`.
+5. Optional: set `DEMO_PUBLIC=true` for a one-click **Customer** demo login, then redeploy.
 
 ## Roles and rules (`server/lib/workflow.js`)
 | Action | Customer | Agent | Admin |

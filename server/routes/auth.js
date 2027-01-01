@@ -6,7 +6,7 @@ import { User } from '../models.js';
 import { startSession, endSession, requireAuth, publicUser } from '../auth.js';
 import { HttpError } from '../lib/errors.js';
 import { aiEnabled } from '../lib/ai.js';
-import { DEMO_EMAILS, demoSwitchAllowed } from '../lib/demo.js';
+import { demoEmails } from '../lib/demo.js';
 
 const router = Router();
 
@@ -47,15 +47,17 @@ router.post('/login', limiter, async (req, res) => {
 });
 
 router.get('/demo', async (req, res) => {
-  if (!demoSwitchAllowed(req)) return res.json({ users: [] });
-  const users = await User.find({ email: { $in: DEMO_EMAILS } });
-  users.sort((a, b) => DEMO_EMAILS.indexOf(a.email) - DEMO_EMAILS.indexOf(b.email));
+  const allowed = demoEmails(req);
+  if (!allowed.length) return res.json({ users: [] });
+  const users = await User.find({ email: { $in: allowed } });
+  users.sort((a, b) => allowed.indexOf(a.email) - allowed.indexOf(b.email));
   res.json({ users: users.map(publicUser) });
 });
 
 router.post('/demo', async (req, res) => {
-  if (!demoSwitchAllowed(req)) throw new HttpError(404, 'Not found');
-  const { email } = z.object({ email: z.enum(DEMO_EMAILS) }).parse(req.body);
+  const allowed = demoEmails(req);
+  if (!allowed.length) throw new HttpError(404, 'Not found');
+  const { email } = z.object({ email: z.enum(allowed) }).parse(req.body);
   const user = await User.findOne({ email });
   if (!user) throw new HttpError(404, 'Demo account not found. Run the seed script first');
   startSession(res, user);
