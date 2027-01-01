@@ -295,6 +295,28 @@ test('demo switch is off by default, limited to demo accounts and never on in pr
   await pick('admin@example.com').expect(404);
 });
 
+test('public demo login works when deployed, for the demo customer only', async (t) => {
+  const env = { DEMO_SWITCH: process.env.DEMO_SWITCH, DEMO_PUBLIC: process.env.DEMO_PUBLIC, VERCEL: process.env.VERCEL };
+  t.after(() => {
+    for (const [key, value] of Object.entries(env)) value === undefined ? delete process.env[key] : (process.env[key] = value);
+  });
+  const visitor = request.agent(app);
+  const pick = (email) => visitor.post('/api/auth/demo').send({ email });
+
+  process.env.VERCEL = '1';
+  process.env.DEMO_SWITCH = 'true';
+  delete process.env.DEMO_PUBLIC;
+  await pick('neha@example.com').expect(404);
+
+  process.env.DEMO_PUBLIC = 'true';
+  const { users } = (await visitor.get('/api/auth/demo').expect(200)).body;
+  assert.deepEqual(users.map((u) => u.email), ['neha@example.com']);
+  for (const email of ['admin@example.com', 'ravi@example.com', 'meera@example.com', 'kabir@example.com']) await pick(email).expect(400);
+  await pick('neha@example.com').expect(200);
+  assert.equal((await visitor.get('/api/auth/me').expect(200)).body.user.role, 'customer');
+  await visitor.get('/api/staff/dashboard').expect(403);
+});
+
 test('agents see only their own tickets; admins see all, including unassigned', async () => {
   const list = async (who, query = '') => (await who.get(`/api/tickets${query}`).expect(200)).body;
   const all = await list(admin);

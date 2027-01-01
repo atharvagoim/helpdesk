@@ -19,8 +19,8 @@ export default function AccountMenu({ user, onSwitch, onLogout }) {
       {open && (
         <div className="account-panel">
           <p className="account-email muted small">Signed in as {user.email} ({user.role})</p>
-          {users.length > 0 && <p className="account-label">Switch demo account</p>}
-          {users.map((u) => (
+          {users.length > 1 && <p className="account-label">Switch demo account</p>}
+          {users.length > 1 && users.map((u) => (
             <button key={u.id} className="account-item" disabled={busy} aria-current={u.id === user.id || undefined}
               onClick={() => (u.id === user.id ? setOpen(false) : change(u.email))}>
               <Avatar name={u.name} role={u.role} />
